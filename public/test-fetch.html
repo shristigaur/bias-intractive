@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Backend Connection Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { background: #f0f0f0; padding: 10px; margin: 10px 0; }
+        pre { background: #333; color: #0f0; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Backend Fetch Test</h1>
+    <div id="status">Testing connection...</div>
+    
+    <h2>Test Results:</h2>
+    <div id="results"></div>
+    
+    <h2>Network Details:</h2>
+    <div id="details"></div>
+    
+    <script>
+        const resultsDiv = document.getElementById('results');
+        const statusDiv = document.getElementById('status');
+        const detailsDiv = document.getElementById('details');
+        
+        // Test 1: Check backend health
+        fetch('http://localhost:5001/')
+            .then(res => res.json())
+            .then(data => {
+                resultsDiv.innerHTML += `<p class="success">✅ Backend is running: ${data.msg}</p>`;
+            })
+            .catch(err => {
+                resultsDiv.innerHTML += `<p class="error">❌ Backend not responding: ${err.message}</p>`;
+            });
+        
+        // Test 2: Fetch biases from backend
+        fetch('http://localhost:5001/api/biases')
+            .then(async response => {
+                const data = await response.json();
+                
+                // Show it's actually from backend
+                resultsDiv.innerHTML += `
+                    <div class="info">
+                        <h3>✅ Data Fetched from Backend!</h3>
+                        <p><strong>Type:</strong> XMLHttpRequest (xhr)</p>
+                        <p><strong>Method:</strong> GET</p>
+                        <p><strong>URL:</strong> http://localhost:5001/api/biases</p>
+                        <p><strong>Status:</strong> ${response.status} ${response.statusText}</p>
+                        <p><strong>Biases received:</strong> ${data.length}</p>
+                    </div>
+                `;
+                
+                // Show the actual data
+                detailsDiv.innerHTML = `
+                    <h3>📊 Data from MongoDB (via Backend):</h3>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+                
+                // List biases
+                resultsDiv.innerHTML += `<h3>Biases in Database:</h3><ul>`;
+                data.forEach(bias => {
+                    resultsDiv.innerHTML += `<li><strong>${bias.name}</strong> (${bias.category}) - ${bias.description}</li>`;
+                });
+                resultsDiv.innerHTML += `</ul>`;
+                
+                statusDiv.innerHTML = '<p class="success">✅ ALL TESTS PASSED - Frontend is fetching from Backend!</p>';
+            })
+            .catch(err => {
+                statusDiv.innerHTML = `<p class="error">❌ Error: ${err.message}</p>`;
+                resultsDiv.innerHTML += `<p class="error">Could not fetch biases from backend</p>`;
+            });
+            
+        // Show what XHR means
+        resultsDiv.innerHTML += `
+            <div class="info">
+                <h3>ℹ️ What does "xhr" mean in browser inspector?</h3>
+                <p><strong>xhr = XMLHttpRequest</strong></p>
+                <p>This is the correct type for API requests! It means:</p>
+                <ul>
+                    <li>✅ Your frontend IS making HTTP requests</li>
+                    <li>✅ The request is going to your backend API</li>
+                    <li>✅ Using fetch() or axios (which uses XHR internally)</li>
+                    <li>✅ This is NORMAL and CORRECT behavior</li>
+                </ul>
+                <p><strong>Types you'll see in Network tab:</strong></p>
+                <ul>
+                    <li><code>xhr</code> - API calls (fetch, axios) ← Your case</li>
+                    <li><code>document</code> - HTML pages</li>
+                    <li><code>script</code> - JavaScript files</li>
+                    <li><code>stylesheet</code> - CSS files</li>
+                    <li><code>img</code> - Images</li>
+                </ul>
+            </div>
+        `;
+    </script>
+</body>
+</html>

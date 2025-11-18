@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Backend Test</title>
+</head>
+<body>
+    <h1>Testing Backend Connection</h1>
+    <div id="result">Loading...</div>
+    
+    <script>
+        fetch('http://localhost:5001/api/biases')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('result').innerHTML = 
+                    `<p>✅ Backend Connected!</p>
+                     <p>Found ${data.length} biases:</p>
+                     <ul>${data.map(b => `<li>${b.name} (${b.category})</li>`).join('')}</ul>`;
+            })
+            .catch(err => {
+                document.getElementById('result').innerHTML = 
+                    `<p>❌ Error: ${err.message}</p>
+                     <p>Make sure backend is running on http://localhost:5001</p>`;
+                console.error('Fetch error:', err);
+            });
+    </script>
+</body>
+</html>
